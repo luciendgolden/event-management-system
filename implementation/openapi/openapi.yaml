@@ -1,0 +1,976 @@
+openapi: 3.0.3
+info:
+  title: Swagger Event Management System - OpenAPI 3.0
+  description: |-
+    # Event Management System
+
+    The aim of this project is to methodically model and develop a system for Event Management, which allows users, depending on their role, manage their events and maintain the system. The main user roles are event organizer, attendee, and administrator. For reasons of data protection and privacy (see [GDPR](https://gdpr-info.eu/)), a user is not allowed to access any part of the system that is not directly pertinent to their role or use case.
+    
+    ## Use Cases
+    
+    The system supports the following use cases:
+    
+    - **Organizers can create events**: Specifying details such as date, time, and capacity.
+    - **Organizers can manage their event inventory**: This allows them to control ticket allocation for their events.
+    - **Attendees can give feedback for events**: This enables event organizers to improve future events based on feedback.
+    - **Organizers and attendees can see analytics about the events**: This provides insights and valuable data (see System Requirements).
+    - **Attendees can export events to calendars**: This makes it easy to keep track of events they plan to attend.
+    - **Attendees can bookmark events**: Attendees can save events they are interested in attending for easy access later.
+    - **Attendees can receive notifications**: Notifications are sent for upcoming events and changes to events they either attend or bookmarked.
+    - **Administrators maintain the services**: The event management system provides a mechanism to check the health of each service (e.g., the [Health Check API pattern](https://microservices.io/patterns/observability/health-check-api.html) or the [HeartBeat pattern](https://docs.microsoft.com/en-us/azure/architecture/patterns/heartbeat)).
+  termsOfService: http://swagger.io/terms/
+  contact:
+    email: apiteam@swagger.io
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  version: 1.0.11
+externalDocs:
+  description: Find out more about the project on Gitlab
+  url: https://git01lab.cs.univie.ac.at/vu-advanced-software-engineering/students/2023s/ASE_Team_0303/
+servers:
+  - url: https://localhost:8080
+tags:
+  - name: api-gateway
+    description: N/A
+    externalDocs:
+      description: Find out more
+      url: https://git01lab.cs.univie.ac.at/vu-advanced-software-engineering/students/2023s/ASE_Team_0303/
+  - name: authentication-service
+    description: The Authentication microservice is responsible of managing user tokens. The service assigns token to users on login, that can be used to verify their further requests. The microservice also contains information about users, which can be used by other microservices.
+    externalDocs:
+      description: Find out more
+      url: https://git01lab.cs.univie.ac.at/vu-advanced-software-engineering/students/2023s/ASE_Team_0303/
+  - name: notification-service
+    description: The notification microservicve is responsible for notifying attendees that are planning to attend or have bookmarked an event, when event details change.
+    externalDocs:
+      description: Find out more
+      url: https://git01lab.cs.univie.ac.at/vu-advanced-software-engineering/students/2023s/ASE_Team_0303/
+  - name: data-processing-service
+    description: The Data processing microservice is a comprehensive solution designed to address three specific requirements. The requirements are search functionality, personalized recommendations, and event analytics and reporting.
+    externalDocs:
+      description: Find out more
+      url: https://git01lab.cs.univie.ac.at/vu-advanced-software-engineering/students/2023s/ASE_Team_0303/
+  - name: user-utility-service
+    description: The User utility microservice is a comprehensive solution designed to address three specific requirements. The requirements are giving feedback for events, bookmarking & tagging events, export events to calendar.
+    externalDocs:
+      description: Find out more
+      url: https://git01lab.cs.univie.ac.at/vu-advanced-software-engineering/students/2023s/ASE_Team_0303/
+  - name: event-management-service
+    description: The Event management microservice is a comprehensive solution designed to address two specific requirements. The requirements are storing events, registering attendance for users.
+    externalDocs:
+      description: Find out more
+      url: https://git01lab.cs.univie.ac.at/vu-advanced-software-engineering/students/2023s/ASE_Team_0303/
+paths:
+  /events/search:
+    get:
+      tags:
+        - data-processing-service
+      summary: Search Events
+      description: Searches for events based on the provided criteria.
+      parameters:
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date
+          required: true
+          description: The date for the event search in the format "YYYY-MM-DD".
+        - in: query
+          name: location
+          schema:
+            type: string
+          required: true
+          description: The location for the event search, encoded as a URL-friendly string.
+        - in: query
+          name: capacity
+          schema:
+            type: integer
+          required: false
+          description: The minimum capacity for events included in the search results.
+        - in: query
+          name: keywords
+          schema:
+            type: string
+          required: false
+          description: A comma-separated list of keywords to filter the events.
+      responses:
+        '200':
+          description: Successful search operation.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  searchCriteria:
+                    type: object
+                    properties:
+                      date:
+                        type: string
+                        format: date
+                      location:
+                        type: string
+                        example: "New York City"
+                      minCapacity:
+                        type: integer
+                        example: 100
+                      keywords:
+                        type: array
+                        items:
+                          type: string
+                  searchResults:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        eventId:
+                          type: string
+                          example: "event-1234"
+                        eventName:
+                          type: string
+                          example: "Jazz Night"
+                        eventDate:
+                          type: string
+                          format: date
+                          example: "2023-04-20"
+                        eventLocation:
+                          type: string
+                          example: "New York City"
+                        eventCapacity:
+                          type: integer
+                          example: 150
+                        eventKeywords:
+                          type: array
+                          items:
+                            type: string
+  /getReport:
+    post:
+      tags:
+        - data-processing-service
+      summary: Create a report for a given event for an Organizer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                organizerID:
+                  type: string
+                  example: "organizer-1234"
+                eventID:
+                  type: string
+                  example: "event-1234"
+      responses:
+        '200':
+          description: Report created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  EventID:
+                    type: string
+                    example: "event-1234"
+                  OrganizerID:
+                    type: string
+                    example: "organizer-1234"
+                  GeneratedAt:
+                    type: string
+                    format: date-time
+                    example: "2023-04-17T10:15:30Z"
+                  Metrics:
+                    type: object
+                    properties:
+                      AttendeeCount:
+                        type: integer
+                        example: 120
+                      BookmarkedCount:
+                        type: integer
+                        example: 80
+                      AverageRating:
+                        type: number
+                        format: float
+                        example: 4.2
+                      FeedbackCount:
+                        type: integer
+                        example: 75
+  /getFeedbackAnalytics:
+    post:
+      tags:
+        - data-processing-service
+      summary: Get feedback analytics for a given event for an Attendee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                attendeeID:
+                  type: string
+                  example: "attendee-1234"
+                eventID:
+                  type: string
+                  example: "event-1234"
+      responses:
+        '200':
+          description: Feedback analytics retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  EventID:
+                    type: string
+                    example: event-1234
+                  AttendeeID:
+                    type: string
+                    example: attendee-1234
+                  GeneratedAt:
+                    type: string
+                    format: date-time
+                    example: "2023-04-17T11:30:45Z"
+                  Metrics:
+                    type: object
+                    properties:
+                      FeedbackCount:
+                        type: integer
+                        format: int32
+                        example: 20
+                      AverageRatingGiven:
+                        type: object
+                        properties:
+                          SuitableLocation:
+                            type: number
+                            example: 3.8
+                          AccuracyOfDescription:
+                            type: number
+                            example: 3.9
+                      RatingsDistribution:
+                        type: object
+                        properties:
+                          SuitableLocation:
+                            type: object
+                            properties:
+                              "1":
+                                type: integer
+                                format: int32
+                                example: 2
+                              "2":
+                                type: integer
+                                format: int32
+                                example: 3
+                              "3":
+                                type: integer
+                                format: int32
+                                example: 5
+                              "4":
+                                type: integer
+                                format: int32
+                                example: 7
+                              "5":
+                                type: integer
+                                format: int32
+                                example: 3
+                          AccuracyOfDescription:
+                            type: object
+                            properties:
+                              "1":
+                                type: integer
+                                format: int32
+                                example: 1
+                              "2":
+                                type: integer
+                                format: int32
+                                example: 4
+                              "3":
+                                type: integer
+                                format: int32
+                                example: 6
+                              "4":
+                                type: integer
+                                format: int32
+                                example: 7
+                              "5":
+                                type: integer
+                                format: int32
+                                example: 2
+  /bookmark:
+    post:
+      tags:
+        - user-utility-service
+      summary: Create a Bookmark
+      parameters:
+        - name: userId
+          in: query
+          description: The ID of the user creating the bookmark
+          required: true
+          schema:
+            type: string
+            example: "456"
+        - name: eventId
+          in: query
+          description: The ID of the event being bookmarked
+          required: true
+          schema:
+            type: string
+            example: "123"
+        - name: eventName
+          in: query
+          description: The name of the event being bookmarked
+          required: true
+          schema:
+            type: string
+            example: "Sample Event"
+        - name: eventDate
+          in: query
+          description: The date of the event being bookmarked
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2023-05-01"
+        - name: eventLocation
+          in: query
+          description: The location of the event being bookmarked
+          required: true
+          schema:
+            type: string
+            example: "Sample Location"
+      responses:
+        '201':
+          description: Bookmark created
+        '400':
+          description: Invalid request parameters
+        '500':
+          description: Internal server error
+  /getBookmarkUser:
+    get:
+      tags:
+        - user-utility-service
+      summary: Retrieve all bookmarks of a user
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          description: ID of the user whose boookmarks are to be retrieved
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userId:
+                    type: string
+                    description: The ID of the user whose bookmarks were retrieved
+                  bookmarks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        bookmarkId:
+                          type: string
+                          description: The ID of the bookmark
+                        eventId:
+                          type: string
+                          description: The ID of the event associated with the bookmark
+                        eventName:
+                          type: string
+                          description: The name of the event associated with the bookmark
+                        eventDate:
+                          type: string
+                          format: date
+                          description: The date of the event associated with the bookmark
+                        eventLocation:
+                          type: string
+                          description: The location of the event associated with the bookmark
+        '404':
+          description: User not found
+        '500':
+          description: Internal server error
+  /deleteBookmark:
+    delete:
+      tags:
+        - user-utility-service
+      summary: Delete a bookmark by ID
+      parameters:
+        - in: query
+          name: bookmarkId
+          required: true
+          description: ID of the bookmark to be deleted
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Bookmark successfully deleted
+        '404':
+          description: Bookmark not found
+        '500':
+          description: Internal server error
+  /tag:
+    post:
+      tags:
+        - user-utility-service
+      summary: Create a tag
+      parameters:
+        - name: tag
+          in: query
+          description: The tag to create
+          required: true
+          schema:
+            type: string
+            example: "Sport"
+        - name: userId
+          in: query
+          description: The ID of the user creating the tag
+          required: true
+          schema:
+            type: string
+            example: "456"
+        - name: eventId
+          in: query
+          description: The ID of the event to tag
+          required: true
+          schema:
+            type: string
+            example: "123"
+        - name: eventName
+          in: query
+          description: The name of the event to tag
+          required: true
+          schema:
+            type: string
+            example: "Sample Event"
+        - name: eventDate
+          in: query
+          description: The date of the event to tag
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2023-05-01"
+        - name: eventLocation
+          in: query
+          description: The location of the event to tag
+          required: true
+          schema:
+            type: string
+            example: "Sample Location"
+      responses:
+        '201':
+          description: Tag created
+        '400':
+          description: Invalid request body
+        '500':
+          description: Internal server error
+  /getTagUser:
+    get:
+      tags:
+        - user-utility-service
+      summary: Retrieve all tags of a user
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          description: ID of the user whose boookmarks are to be retrieved
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userId:
+                    type: string
+                    description: The ID of the user whose tags were retrieved
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        tagId:
+                          type: string
+                          description: The ID of the tag
+                        tag:
+                          type: string
+                          description: The tag itself
+                        eventId:
+                          type: string
+                          description: The ID of the event associated with the tag
+                        eventName:
+                          type: string
+                          description: The name of the event associated with the tag
+                        eventDate:
+                          type: string
+                          format: date
+                          description: The date of the event associated with the tag
+                        eventLocation:
+                          type: string
+                          description: The location of the event associated with the tag
+        '404':
+          description: User not found
+        '500':
+          description: Internal server error
+  /deleteTag:
+    delete:
+      tags:
+        - user-utility-service
+      summary: Delete a tag by ID
+      parameters:
+        - in: query
+          name: tagId
+          required: true
+          description: ID of the tag to be deleted
+          schema:
+            type: string
+      responses:
+        '204':
+          description: tag successfully deleted
+        '404':
+          description: tag not found
+        '500':
+          description: Internal server error
+  /getOpenFeedbackUser:
+    get:
+      tags:
+        - user-utility-service
+      summary: Retrieve all open feedbacks of a user
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          description: ID of the user whose boookmarks are to be retrieved
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userId:
+                    type: string
+                    description: The ID of the user whose tags were retrieved
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        eventId:
+                          type: string
+                          description: The ID of the event associated with the tag
+                        eventName:
+                          type: string
+                          description: The name of the event associated with the tag
+                        eventDate:
+                          type: string
+                          format: date
+                          description: The date of the event associated with the tag
+                        eventLocation:
+                          type: string
+                          description: The location of the event associated with the tag
+        '404':
+          description: User not found
+        '500':
+          description: Internal server error
+  /feedback:
+    post:
+      tags:
+        - user-utility-service
+      summary: Creates a Feedback
+      parameters:
+        - name: user_id
+          in: query
+          description: The ID of the user who is submitting the feedback
+          required: true
+          schema:
+            type: string
+        - name: event_id
+          in: query
+          description: The ID of the event
+          required: true
+          schema:
+            type: string
+        - name: SuitableLocation
+          in: query
+          description: The rating for the suitability of the event location
+          required: true
+          schema:
+            type: string
+        - name: AccuracyOfDescription
+          in: query
+          description: The rating for the accuracy of the event description
+          required: true
+          schema:
+            type: string
+        - name: OverallRating
+          in: query
+          description: The overall rating of the event
+          required: true
+          schema:
+            type: string
+        - name: Comment
+          in: query
+          description: The comment provided by the user
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Feedback submitted successfully
+        '400':
+          description: Invalid request parameters
+        '404':
+          description: Event not found
+        '500':
+          description: Internal server error
+  /createRecommendations:
+    post:
+      tags:
+        - data-processing-service
+      summary: Create Recommendations
+      description: Creates event recommendations for the user based on the provided criteria, including capacity, bookmarks, and tags.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  example: "user-1234"
+                preferences:
+                  type: object
+                  properties:
+                    minCapacity:
+                      type: integer
+                      example: 100
+                    bookmarks:
+                      type: boolean
+                      example: true
+                    tags:
+                      type: array
+                      items:
+                        type: string
+      responses:
+        '200':
+          description: Successful recommendation creation.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recommendationId:
+                    type: string
+                    example: "rec-1234"
+        '401':
+          description: Unauthorized user.
+  /createCalendarExport:
+    post:
+      tags:
+        - user-utility-service
+      summary: Export Calendar Data
+      description: Exports calendar data for the user, including attendance, bookmarking, and tagging data. Supports exporting data in ICS, XML, and JSON formats.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                eventId:
+                  type: string
+                  example: "event-1234"
+                exportFormat:
+                  type: string
+                  enum: [ICS, XML, JSON]
+      responses:
+        '200':
+          description: Successful calendar data export.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  exportedData:
+                    type: string
+                    example: "BEGIN:VCALENDAR...END:VCALENDAR"
+        '401':
+          description: Unauthorized user.
+  /createEvent:
+    post:
+      tags:
+        - event-management-service
+      summary: Create new Event
+      description: Creates a new Event with the request user as organizer. Optionally Event details can be specified.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  format: date
+                  description: The date for the event search in the format "YYYY-MM-DD".
+                capacity:
+                  type: integer
+                type:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '200':
+          description: Successful event creation.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  eventId:
+                    type: string
+                    example: "event-1234"
+        '401':
+          description: Unauthorized user.
+  /updateEvent:
+    post:
+      tags:
+        - event-management-service
+      summary: Update Event Inventory
+      description: Updates Event with new details.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  format: date
+                  description: The date for the event search in the format "YYYY-MM-DD".
+                capacity:
+                  type: integer
+                type:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '200':
+          description: Successful event update.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  eventId:
+                    type: string
+                    example: "event-1234"
+        '401':
+          description: Unauthorized user.
+        '404':
+          description: Event not found.
+  /registerForEvent:
+    post:
+      tags:
+        - event-management-service
+      summary: Register User for Event
+      description: The user will be registered to the Event if the Event still has free vacancy.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: eventId
+          in: query
+          description: The ID of the event to register for.
+          required: true
+          schema:
+            type: string
+            example: "event-1234"
+      responses:
+        '200':
+          description: Successful registration.
+        '401':
+          description: Unauthorized user.
+        '404':
+          description: Event not found.
+        '500':
+          description: Event is full.
+  /messageForEvent:
+    post:
+      tags:
+        - event-management-service
+      summary: Send a message to atendees
+      description: The organizers sends a message to all attendees of the event.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: eventId
+          in: query
+          description: The ID of the event to send a message for.
+          required: true
+          schema:
+            type: string
+            example: "event-1234"
+        - name: message
+          in: query
+          description: The message to be sent.
+          required: true
+          schema:
+            type: string
+            example: "Test Message"
+      responses:
+        '200':
+          description: Successful.
+        '401':
+          description: Unauthorized user.
+        '404':
+          description: Event not found.
+  /login:
+    post:
+      tags:
+        - authentication-service
+      summary: Login
+      description: Logs in a user and returns a token
+      parameters:
+        - name: userName
+          in: query
+          description: User's username
+          required: true
+          schema:
+            type: string
+        - name: password
+          in: query
+          description: User's password
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    example: "AfwFVeW2"
+  /authenticateToken:
+    post:
+      tags:
+        - authentication-service
+      summary: Authenticate Token
+      description: Authenticates a token and returns user details
+      parameters:
+        - name: token
+          in: query
+          description: User's token
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userid:
+                    type: string
+                    example: "123"
+                  username:
+                    type: string
+                    example: "abc"
+                  role:
+                    type: string
+                    example: "attendee"
+  /getUserEmail:
+    get:
+      tags:
+        - authentication-service
+      summary: Get User Email
+      description: Retrieves user email for a given username
+      parameters:
+        - name: userName
+          in: query
+          description: User's username
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  email:
+                    type: string
+                    example: "123@gmail.com"
+  /logout:
+    post:
+      tags:
+        - authentication-service
+      summary: Logout
+      description: Logs out a user
+      parameters:
+        - name: userName
+          in: query
+          description: User's username
+          required: true
+          schema:
+            type: string
+        - name: token
+          in: query
+          description: User's token
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+         
+  /notify:
+    post:
+      tags:
+        - notification-service
+      summary: Notify Attendees
+      description: Notifies attendees about event change
+      parameters:
+        - name: eventId
+          in: query
+          description: ID of the changed event
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success 
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
