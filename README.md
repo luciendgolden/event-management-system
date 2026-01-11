@@ -173,27 +173,3 @@ Clone this repository as indicated above. Then you can interact with it based on
 
 Use your **real name** (i.e., not a nickname or an abbreviation) and your official **university mail address** (mandatory). Further, we recommend that you and your team members organize their efforts (e.g., work packages and their assignment) but also critical communication (e.g., if team members are unresponsive) here in GitLab using Git issues.
 
-# How are questions handled?
-
-For general inquiries (which are relevant for multiple teams) please use the [Moodle Disscussion Forum - Practical Assignment](https://moodle.univie.ac.at/mod/forum/view.php?id=16414102). In case of individual inquiries, please contact our **tutors first** either via ase.tutor@swa.univie.ac.at or GitLab handle
-- Robert Sama (git handle @roberts95) 
-- Samuel Mitterrutzner (git handle @samuelm00) 
-
-If they is unable to provide assistance, they will forward your inquiry to the relevant supervisor. 
-
-For exceptional situations, e.g., team building issues, you can also contact your supervisor directly. Based on experience, most Git issues are not related to us but are focused on internal team communications. Hence, if you want to contact a tutor or supervisor, always use their Git handles in your issues such that the respective person is notified about your inquiry by GitLab.
-
-Your **team supervisor** can be identified based on your team’s id. 
-- For teams `010X` the supervisor is Pierre-Jean Quéval (git handle @quevalp84). 
-- For teams `020X` the supervisor is Nicole Lueger (git handle @luegern93). 
-- For teams `030X` the supervisor is Amirali Amiri (git handle @amiralia57).
-- For teams `040X` the supervisor is Amine El Malki (git handle @elmalkia29).
-- For teams `050X` the supervisor is Stephen Warnett (git handle @stephenw64).
-- For teams `060X` the supervisor is Maximilian Wöhrer (git handle @woehrea2).
-
-Use these git handles to specifically address a person in a Git issue. Please **do not use** @all as this would notify all supervisors, use the specific handle of your supervisor listed above. As a last resort, you can contact the course [email](mailto:ase@swa.univie.ac.at). 
-
-# Which functions should not be used?
-
-GitLab is a powerful software that allows you to customize numerous settings and choose from various features. We would advise you to treat these settings and features with **respect and care**. For example, by simply clicking on each button, ignoring warnings etc. one could delete this repositorie’s master branch for good (no we can’t restore it eather). So: Think before you click!
-
